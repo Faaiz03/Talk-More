@@ -1072,8 +1072,7 @@ function drawTopic() {
   resetCaptions();
   remaining = duration;
   updateClock();
-  completeBtn.disabled = false;
-  resetSpeechBtn.disabled = false;
+  enableControls();
   micDenied = false;
 }
 
@@ -1299,8 +1298,10 @@ async function evaluateAttempt(topic, audioBlob, deckId, completionId, wasSpeech
 
 async function markComplete() {
   if (!currentTopic || !currentUser) return;
+  startBtn.disabled = true;
   completeBtn.disabled = true;
   resetSpeechBtn.disabled = true;
+  drawBtn.disabled = true;
 
   // Snapshot everything before state moves on to the next topic
   const topicSnapshot = { ...currentTopic };
@@ -1327,8 +1328,7 @@ async function markComplete() {
     .single();
   if (error) {
     statusText.textContent = 'error saving';
-    completeBtn.disabled = false;
-    resetSpeechBtn.disabled = false;
+    enableControls();
     return;
   }
   const doneKey = topicSnapshot.key;
@@ -1342,6 +1342,8 @@ async function markComplete() {
   statusText.textContent = 'completed';
   startBtn.disabled = true;
   completeBtn.disabled = true;
+  resetSpeechBtn.disabled = true;
+  drawBtn.disabled = false;
 
   if (topics.length === 0) {
     // No more topics — the next Draw will show the empty-deck message
